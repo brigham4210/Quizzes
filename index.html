@@ -2,8 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
   <title>Naturalization Test Flash Cards</title>
+  <script>
+    // Apply the saved theme before first paint to avoid a flash.
+    try {
+      const t = JSON.parse(localStorage.getItem("uscis-flashcards-v1") || "{}").theme;
+      if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
   <script src="quizzes-data.js"></script>
   <script src="script.js" defer></script>
   <link rel="stylesheet" href="styles.css">
@@ -11,43 +19,109 @@
 <body>
   <main class="app-shell">
     <header class="app-header">
-      <p class="eyebrow">USCIS 2025 Naturalization Test</p>
-      <h1>Naturalization Test</h1>
-      <p class="subtitle">Tap the card to reveal answers. Use arrow keys to move cards.</p>
+      <div>
+        <p class="eyebrow">USCIS 2025 Civics Test</p>
+        <h1>Naturalization Flash Cards</h1>
+      </div>
+      <div class="header-tools">
+        <button id="font-down-btn" class="icon-btn" type="button" aria-label="Smaller text" title="Smaller text">A−</button>
+        <button id="font-up-btn" class="icon-btn" type="button" aria-label="Larger text" title="Larger text">A+</button>
+        <button id="align-toggle-btn" class="icon-btn" type="button" aria-label="Toggle text alignment" title="Toggle alignment">⇤</button>
+        <button id="theme-btn" class="icon-btn" type="button" aria-label="Toggle dark mode" title="Theme">◐</button>
+        <button id="help-btn" class="icon-btn" type="button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts">?</button>
+      </div>
     </header>
 
+    <nav class="segmented" aria-label="Study mode">
+      <button type="button" data-mode="study" class="seg-btn">Study</button>
+      <button type="button" data-mode="quiz" class="seg-btn">Quiz</button>
+      <button type="button" data-mode="type" class="seg-btn">Type</button>
+    </nav>
+
+    <div class="filter-row">
+      <label for="deck-select">Cards</label>
+      <select id="deck-select">
+        <option value="all">All questions</option>
+        <option value="starred">Starred only</option>
+        <option value="missed">Missed only</option>
+      </select>
+      <button id="shuffle-btn" class="chip" type="button" aria-pressed="false">Shuffle</button>
+    </div>
+
     <section class="status-bar" aria-live="polite">
-      <span id="card-position">Card 1 of 128</span>
-      <span id="starred-count">Starred: 0</span>
+      <span id="card-position">Card – of –</span>
+      <span id="score-display" class="score"></span>
     </section>
+    <div class="progress" aria-hidden="true"><div id="progress-fill" class="progress-fill"></div></div>
 
     <section class="card-stage">
-      <button id="flip-card" class="flashcard" aria-label="Flip flash card">
-        <div class="card-face card-front">
-          <p class="face-label">Question</p>
-          <p id="question-text" class="card-content"></p>
+      <div id="flip-card" class="flashcard" role="button" tabindex="0" aria-label="Flash card. Press to flip.">
+        <div class="card-inner">
+          <div class="card-face card-front">
+            <div class="face-top">
+              <p class="face-label">Question <span id="card-number"></span></p>
+              <button id="star-btn" class="star-btn" type="button" aria-pressed="false" aria-label="Star this card" title="Star (S)">☆</button>
+            </div>
+            <p id="question-text" class="card-content"></p>
+            <p class="flip-hint">Tap to see answer</p>
+          </div>
+          <div class="card-face card-back" aria-hidden="true">
+            <div class="face-top">
+              <p class="face-label">Accepted answers</p>
+            </div>
+            <p id="question-echo" class="question-echo"></p>
+            <ul id="answer-list" class="answer-list"></ul>
+          </div>
         </div>
-        <div class="card-face card-back" aria-hidden="true">
-          <p class="face-label">Accepted Answers</p>
-          <ul id="answer-list" class="answer-list"></ul>
-        </div>
-      </button>
+      </div>
+      <p id="empty-msg" class="empty-msg" hidden></p>
+    </section>
+
+    <section id="type-panel" class="type-panel" hidden>
+      <form id="type-form" autocomplete="off">
+        <label for="type-input" class="visually-hidden">Your answer</label>
+        <input id="type-input" type="text" placeholder="Type your answer…" autocapitalize="off" spellcheck="false">
+        <button id="type-submit" class="primary" type="submit">Check</button>
+      </form>
+      <p id="type-feedback" class="type-feedback" aria-live="polite"></p>
+    </section>
+
+    <section id="quiz-panel" class="quiz-panel" hidden>
+      <button id="missed-btn" class="grade missed" type="button">✗ Missed it <kbd>1</kbd></button>
+      <button id="got-btn" class="grade got" type="button">✓ Got it <kbd>2</kbd></button>
     </section>
 
     <section class="controls">
-      <button id="prev-btn" type="button">Previous</button>
-      <button id="shuffle-btn" type="button">Shuffle</button>
-      <button id="star-btn" type="button">Star</button>
-      <button id="font-down-btn" type="button">A-</button>
-      <button id="font-up-btn" type="button">A+</button>
-      <button id="align-toggle-btn" type="button">Align: Left</button>
-      <button id="next-btn" type="button">Next</button>
+      <button id="prev-btn" type="button" aria-label="Previous card">← Prev</button>
+      <button id="flip-btn" type="button">Flip</button>
+      <button id="next-btn" type="button" aria-label="Next card">Next →</button>
     </section>
 
-    <section class="jump-controls">
-      <label for="jump-input">Jump to card #</label>
-      <input id="jump-input" type="number" min="1" step="1" inputmode="numeric" />
-      <button id="jump-btn" type="button">Go</button>
-    </section  </main>
+    <section class="footer-row">
+      <form id="jump-form" class="jump-controls">
+        <label for="jump-input">Go to #</label>
+        <input id="jump-input" type="number" min="1" step="1" inputmode="numeric">
+        <button id="jump-btn" type="submit">Go</button>
+      </form>
+      <div class="footer-actions">
+        <span id="starred-count" class="muted"></span>
+        <button id="reset-btn" class="link-btn" type="button">Reset scores</button>
+      </div>
+    </section>
+
+    <dialog id="help-dialog">
+      <h2>Keyboard shortcuts</h2>
+      <dl class="shortcut-list">
+        <dt><kbd>Space</kbd> / <kbd>F</kbd></dt><dd>Flip card</dd>
+        <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Previous / next card</dd>
+        <dt><kbd>S</kbd></dt><dd>Star / unstar</dd>
+        <dt><kbd>1</kbd> / <kbd>2</kbd></dt><dd>Quiz: missed / got it</dd>
+        <dt><kbd>Enter</kbd></dt><dd>Type mode: check, then next</dd>
+        <dt><kbd>Esc</kbd></dt><dd>Leave the answer box</dd>
+      </dl>
+      <p class="muted">On a phone: swipe left/right to change cards, tap to flip.</p>
+      <form method="dialog"><button class="primary">Close</button></form>
+    </dialog>
+  </main>
 </body>
 </html>

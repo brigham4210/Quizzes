@@ -172,7 +172,7 @@ window.QUIZZES_DATA =
   "23": {
     "Q": "Who is one of your state’s U.S. senators now?",
     "A": [
-      "Answers will vary. [District of Columbia residents and residents of U.S. territories should answer that D.C. (or"
+      "Answers will vary. [District of Columbia residents and residents of U.S. territories should answer that D.C. (or the territory where the applicant lives) has no U.S. senators.]"
     ]
   },
   "24": {
@@ -209,13 +209,15 @@ window.QUIZZES_DATA =
   "29": {
     "Q": "Name your U.S. representative.",
     "A": [
-      "Answers will vary. [Residents of territories with nonvoting Delegates or Resident Commissioners may provide"
+      "Answers will vary. [Residents of territories with nonvoting Delegates or Resident Commissioners may provide the name of that Delegate or Commissioner. Also acceptable is any statement that the territory has no (voting) representatives in Congress.]"
     ]
   },
   "30": {
     "Q": "What is the name of the Speaker of the House of Representatives now? *",
     "A": [
-      "Visit uscis.gov/citizenship/testupdates for the name of the Speaker of the House of Representatives."
+      "Mike Johnson",
+      "Johnson",
+      "James Michael Johnson"
     ]
   },
   "31": {
@@ -270,13 +272,16 @@ window.QUIZZES_DATA =
   "38": {
     "Q": "What is the name of the President of the United States now? *",
     "A": [
-      "Visit uscis.gov/citizenship/testupdates for the name of the President of the United States."
+      "Donald J. Trump",
+      "Donald Trump",
+      "Trump"
     ]
   },
   "39": {
     "Q": "What is the name of the Vice President of the United States now? *",
     "A": [
-      "Visit uscis.gov/citizenship/testupdates for the name of the Vice President of the United States."
+      "JD Vance",
+      "Vance"
     ]
   },
   "40": {
@@ -420,7 +425,9 @@ window.QUIZZES_DATA =
   "57": {
     "Q": "Who is the Chief Justice of the United States now?",
     "A": [
-      "Visit uscis.gov/citizenship/testupdates for the name of the Chief Justice of the United States."
+      "John Roberts",
+      "John G. Roberts, Jr.",
+      "Roberts"
     ]
   },
   "58": {
@@ -459,7 +466,7 @@ window.QUIZZES_DATA =
   "62": {
     "Q": "What is the capital of your state?",
     "A": [
-      "Answers will vary. [District of Columbia residents should answer that D.C. is not a state and does not have a"
+      "Answers will vary. [District of Columbia residents should answer that D.C. is not a state and does not have a capital. Residents of U.S. territories should name the capital of the territory.]"
     ]
   },
   "63": {
